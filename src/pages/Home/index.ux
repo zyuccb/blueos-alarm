@@ -2,7 +2,7 @@
   <stack class="wrap">
     <stack class="page">
       <text class="title">闹钟</text>
-      <text class="subtitle">系统闹钟 · 设置后点允许</text>
+      <text class="subtitle">{{status}}</text>
       <stack class="testBtn" onclick="testOneMinute">
         <text class="testBtnText">1分后</text>
       </stack>
@@ -77,7 +77,7 @@
     top: 54px;
     width: 280px;
     height: 18px;
-    color: #8b949e;
+    color: #e6edf3;
     font-size: 12px;
     text-align: left;
   }
@@ -287,12 +287,16 @@
 </style>
 
 <script>
-import alarm from '@system.alarm'
-import audio from '@system.audio'
-import file from '@system.file'
 import prompt from '@system.prompt'
 import vibrator from '@system.vibrator'
 import storage from '@system.storage'
+
+let alarm = null
+let audio = null
+let file = null
+try { alarm = require('@system.alarm') } catch (e) {}
+try { audio = require('@system.audio') } catch (e) {}
+try { file = require('@system.file') } catch (e) {}
 
 function getStored(key, fallback) {
   try {
@@ -321,13 +325,15 @@ export default {
     mm: '00',
     repeat: false,
     useCustom: true,
-    ringtonePath: '/assets/alarm.mp3'
+    ringtonePath: '/assets/alarm.mp3',
+    status: '检测系统闹钟 API...'
   },
 
   onInit() {
     this.loadSettings()
     this.refreshTime()
     this.prepareRingtone()
+    this.checkAlarmApi()
   },
 
   onHide() {
@@ -336,6 +342,30 @@ export default {
 
   onDestroy() {
     this.stopPreview()
+  },
+
+  checkAlarmApi() {
+    if (!alarm) {
+      this.status = '系统闹钟 API 不可用'
+      return
+    }
+    try {
+      const provider = alarm.getProvider ? alarm.getProvider() : ''
+      if (alarm.isAvailable) {
+        alarm.isAvailable({
+          success: (data) => {
+            this.status = 'API 可用:' + (data.isAvailable ? '是' : '否')
+          },
+          fail: (data, code) => {
+            this.status = 'API 检测失败:' + code
+          }
+        })
+      } else {
+        this.status = provider ? 'API 提供者:' + provider : 'API 可能不可用'
+      }
+    } catch (e) {
+      this.status = '系统闹钟 API 异常'
+    }
   },
 
   loadSettings() {
@@ -390,6 +420,7 @@ export default {
   },
 
   prepareRingtone() {
+    if (!file) return
     const copyNow = () => {
       try {
         file.copy({
@@ -427,11 +458,16 @@ export default {
   },
 
   stopPreview() {
+    if (!audio) return
     try { audio.stop() } catch (e) {}
   },
 
   preview() {
     try { vibrator.vibrate({ mode: 'short' }) } catch (e) {}
+    if (!audio) {
+      this.status = '音频 API 不可用'
+      return
+    }
     if (!this.useCustom) {
       try { prompt.showToast({ message: '当前是系统默认铃声', duration: 1200 }) } catch (e) {}
       return
@@ -441,12 +477,17 @@ export default {
       audio.play()
       setTimeout(() => { this.stopPreview() }, 5000)
     } catch (e) {
+      this.status = '试听失败'
       try { prompt.showToast({ message: '试听失败', duration: 1200 }) } catch (e2) {}
     }
   },
 
   setAlarm() {
     try { vibrator.vibrate({ mode: 'short' }) } catch (e) {}
+    if (!alarm) {
+      this.status = '系统闹钟 API 不可用'
+      return
+    }
     const params = {
       hour: this.hour,
       minute: this.minute,
@@ -454,9 +495,11 @@ export default {
       vibrate: true,
       success: () => {
         try { prompt.showToast({ message: '闹钟已设置', duration: 1500 }) } catch (e) {}
+        this.status = '闹钟已设置'
         this.saveSettings()
       },
       fail: (data, code) => {
+        this.status = '设置失败:' + code
         try { prompt.showToast({ message: '设置失败：' + code, duration: 1800 }) } catch (e) {}
       }
     }
@@ -465,11 +508,16 @@ export default {
     try {
       alarm.setAlarm(params)
     } catch (e) {
+      this.status = '当前固件不支持系统闹钟'
       try { prompt.showToast({ message: '当前固件不支持系统闹钟', duration: 1800 }) } catch (e2) {}
     }
   },
 
   testOneMinute() {
+    if (!alarm) {
+      this.status = '系统闹钟 API 不可用'
+      return
+    }
     const d = new Date()
     d.setMinutes(d.getMinutes() + 1)
     this.hour = d.getHours()
@@ -482,9 +530,11 @@ export default {
       message: 'BlueOS 测试闹钟',
       vibrate: true,
       success: () => {
+        this.status = '测试闹钟已设置'
         try { prompt.showToast({ message: '1 分钟测试闹钟已设置', duration: 1500 }) } catch (e) {}
       },
       fail: (data, code) => {
+        this.status = '设置失败:' + code
         try { prompt.showToast({ message: '设置失败：' + code, duration: 1800 }) } catch (e) {}
       }
     }
@@ -492,6 +542,7 @@ export default {
     try {
       alarm.setAlarm(params)
     } catch (e) {
+      this.status = '当前固件不支持系统闹钟'
       try { prompt.showToast({ message: '当前固件不支持系统闹钟', duration: 1800 }) } catch (e2) {}
     }
   }
