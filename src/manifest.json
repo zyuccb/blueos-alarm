@@ -1,0 +1,29 @@
+{
+  "appCategory": ["other"],
+  "config": {
+    "debug": true,
+    "designWidth": 432
+  },
+  "deviceTypeList": ["watch-square"],
+  "features": [
+    { "name": "system.alarm" },
+    { "name": "system.audio" },
+    { "name": "system.file" },
+    { "name": "system.prompt" },
+    { "name": "system.vibrator" },
+    { "name": "system.storage" },
+    { "name": "system.router" }
+  ],
+  "icon": "/assets/preview.png",
+  "minPlatformVersion": 1070,
+  "name": "BlueOS 闹钟",
+  "package": "com.zyuccb.blueos.alarm",
+  "router": {
+    "entry": "pages/Home",
+    "pages": {
+      "pages/Home": { "component": "index" }
+    }
+  },
+  "versionCode": 1,
+  "versionName": "1.0.0"
+}
