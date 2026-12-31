@@ -1,0 +1,499 @@
+<template>
+  <stack class="wrap">
+    <stack class="page">
+      <text class="title">闹钟</text>
+      <text class="subtitle">系统闹钟 · 设置后点允许</text>
+      <stack class="testBtn" onclick="testOneMinute">
+        <text class="testBtnText">1分后</text>
+      </stack>
+
+      <text class="timeText">{{hh}}:{{mm}}</text>
+
+      <text class="hourLabel">时</text>
+      <stack class="minus" onclick="hourDown">
+        <text class="minusText">-</text>
+      </stack>
+      <text class="hourValue">{{hh}}</text>
+      <stack class="plus" onclick="hourUp">
+        <text class="plusText">+</text>
+      </stack>
+
+      <text class="minuteLabel">分</text>
+      <stack class="minus2" onclick="minuteDown">
+        <text class="minusText">-</text>
+      </stack>
+      <text class="minuteValue">{{mm}}</text>
+      <stack class="plus2" onclick="minuteUp">
+        <text class="plusText">+</text>
+      </stack>
+
+      <stack class="repeatBtn" onclick="toggleRepeat">
+        <text class="repeatText" show="{{repeat === true}}">重复：每天</text>
+        <text class="repeatText" show="{{repeat === false}}">重复：仅一次</text>
+      </stack>
+
+      <stack class="ringBtn" onclick="toggleCustom">
+        <text class="ringText" show="{{useCustom === true}}">铃声：内置音乐</text>
+        <text class="ringText" show="{{useCustom === false}}">铃声：系统默认</text>
+      </stack>
+      <stack class="previewBtn" onclick="preview">
+        <text class="previewText">试听</text>
+      </stack>
+
+      <stack class="setBtn" onclick="setAlarm">
+        <text class="setBtnText">设置闹钟</text>
+      </stack>
+    </stack>
+  </stack>
+</template>
+
+<style>
+  .wrap {
+    width: 432px;
+    height: 514px;
+    background-color: #0b0f14;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .page {
+    width: 432px;
+    height: 514px;
+  }
+  .title {
+    position: absolute;
+    left: 24px;
+    top: 22px;
+    width: 260px;
+    height: 32px;
+    color: #f0f6fc;
+    font-size: 26px;
+    font-weight: bold;
+    text-align: left;
+  }
+  .subtitle {
+    position: absolute;
+    left: 24px;
+    top: 54px;
+    width: 280px;
+    height: 18px;
+    color: #8b949e;
+    font-size: 12px;
+    text-align: left;
+  }
+  .testBtn {
+    position: absolute;
+    left: 312px;
+    top: 24px;
+    width: 96px;
+    height: 36px;
+    background-color: #1f2937;
+    border-radius: 18px;
+  }
+  .testBtnText {
+    position: absolute;
+    left: 0px;
+    top: 8px;
+    width: 96px;
+    height: 22px;
+    color: #e6edf3;
+    font-size: 14px;
+    text-align: center;
+  }
+  .timeText {
+    position: absolute;
+    left: 0px;
+    top: 76px;
+    width: 432px;
+    height: 96px;
+    color: #f0f6fc;
+    font-size: 64px;
+    font-weight: bold;
+    text-align: center;
+  }
+  .hourLabel {
+    position: absolute;
+    left: 28px;
+    top: 200px;
+    width: 40px;
+    height: 24px;
+    color: #8b949e;
+    font-size: 16px;
+    text-align: left;
+  }
+  .minus {
+    position: absolute;
+    left: 104px;
+    top: 178px;
+    width: 64px;
+    height: 64px;
+    background-color: #1f2937;
+    border-radius: 32px;
+  }
+  .minus2 {
+    position: absolute;
+    left: 104px;
+    top: 250px;
+    width: 64px;
+    height: 64px;
+    background-color: #1f2937;
+    border-radius: 32px;
+  }
+  .minusText {
+    position: absolute;
+    left: 0px;
+    top: 8px;
+    width: 64px;
+    height: 48px;
+    color: #f0f6fc;
+    font-size: 36px;
+    text-align: center;
+  }
+  .hourValue {
+    position: absolute;
+    left: 168px;
+    top: 184px;
+    width: 96px;
+    height: 52px;
+    color: #f0f6fc;
+    font-size: 34px;
+    text-align: center;
+  }
+  .minuteValue {
+    position: absolute;
+    left: 168px;
+    top: 256px;
+    width: 96px;
+    height: 52px;
+    color: #f0f6fc;
+    font-size: 34px;
+    text-align: center;
+  }
+  .plus {
+    position: absolute;
+    left: 264px;
+    top: 178px;
+    width: 64px;
+    height: 64px;
+    background-color: #1f2937;
+    border-radius: 32px;
+  }
+  .plus2 {
+    position: absolute;
+    left: 264px;
+    top: 250px;
+    width: 64px;
+    height: 64px;
+    background-color: #1f2937;
+    border-radius: 32px;
+  }
+  .plusText {
+    position: absolute;
+    left: 0px;
+    top: 8px;
+    width: 64px;
+    height: 48px;
+    color: #f0f6fc;
+    font-size: 36px;
+    text-align: center;
+  }
+  .minuteLabel {
+    position: absolute;
+    left: 28px;
+    top: 272px;
+    width: 40px;
+    height: 24px;
+    color: #8b949e;
+    font-size: 16px;
+    text-align: left;
+  }
+  .repeatBtn {
+    position: absolute;
+    left: 60px;
+    top: 326px;
+    width: 312px;
+    height: 50px;
+    background-color: #151b23;
+    border-radius: 25px;
+  }
+  .repeatText {
+    position: absolute;
+    left: 0px;
+    top: 13px;
+    width: 312px;
+    height: 24px;
+    color: #e6edf3;
+    font-size: 17px;
+    text-align: center;
+  }
+  .ringBtn {
+    position: absolute;
+    left: 60px;
+    top: 386px;
+    width: 220px;
+    height: 50px;
+    background-color: #151b23;
+    border-radius: 25px;
+  }
+  .ringText {
+    position: absolute;
+    left: 0px;
+    top: 14px;
+    width: 220px;
+    height: 22px;
+    color: #e6edf3;
+    font-size: 15px;
+    text-align: center;
+  }
+  .previewBtn {
+    position: absolute;
+    left: 288px;
+    top: 386px;
+    width: 84px;
+    height: 50px;
+    background-color: #1f2937;
+    border-radius: 25px;
+  }
+  .previewText {
+    position: absolute;
+    left: 0px;
+    top: 14px;
+    width: 84px;
+    height: 22px;
+    color: #f0f6fc;
+    font-size: 15px;
+    text-align: center;
+  }
+  .setBtn {
+    position: absolute;
+    left: 24px;
+    top: 448px;
+    width: 384px;
+    height: 52px;
+    background-color: #22c55e;
+    border-radius: 26px;
+  }
+  .setBtnText {
+    position: absolute;
+    left: 0px;
+    top: 13px;
+    width: 384px;
+    height: 26px;
+    color: #04130a;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+  }
+</style>
+
+<script>
+import alarm from '@system.alarm'
+import audio from '@system.audio'
+import file from '@system.file'
+import prompt from '@system.prompt'
+import vibrator from '@system.vibrator'
+import storage from '@system.storage'
+
+function getStored(key, fallback) {
+  try {
+    const v = storage.getSync({ key: key })
+    return v === null || v === undefined || v === '' ? fallback : v
+  } catch (e) {
+    return fallback
+  }
+}
+
+function setStored(key, value) {
+  try {
+    storage.setSync({ key: key, value: value })
+    return
+  } catch (e) {}
+  try {
+    storage.set({ key: key, value: value })
+  } catch (e) {}
+}
+
+export default {
+  data: {
+    hour: 7,
+    minute: 0,
+    hh: '07',
+    mm: '00',
+    repeat: false,
+    useCustom: true,
+    ringtonePath: '/assets/alarm.mp3'
+  },
+
+  onInit() {
+    this.loadSettings()
+    this.refreshTime()
+    this.prepareRingtone()
+  },
+
+  onHide() {
+    this.stopPreview()
+  },
+
+  onDestroy() {
+    this.stopPreview()
+  },
+
+  loadSettings() {
+    const h = parseInt(getStored('alarm_hour', '' + this.hour), 10)
+    const m = parseInt(getStored('alarm_minute', '' + this.minute), 10)
+    if (!isNaN(h)) this.hour = (h + 24) % 24
+    if (!isNaN(m)) this.minute = (m + 60) % 60
+    const r = getStored('alarm_repeat', '0')
+    const c = getStored('alarm_use_custom', '1')
+    this.repeat = r === '1' || r === 1 || r === true
+    this.useCustom = c === '1' || c === 1 || c === true
+  },
+
+  saveSettings() {
+    setStored('alarm_hour', '' + this.hour)
+    setStored('alarm_minute', '' + this.minute)
+    setStored('alarm_repeat', this.repeat ? '1' : '0')
+    setStored('alarm_use_custom', this.useCustom ? '1' : '0')
+  },
+
+  refreshTime() {
+    this.hh = this.hour < 10 ? '0' + this.hour : '' + this.hour
+    this.mm = this.minute < 10 ? '0' + this.minute : '' + this.minute
+  },
+
+  hourUp() {
+    this.hour = (this.hour + 1) % 24
+    this.refreshTime()
+  },
+
+  hourDown() {
+    this.hour = (this.hour + 23) % 24
+    this.refreshTime()
+  },
+
+  minuteUp() {
+    this.minute = (this.minute + 1) % 60
+    this.refreshTime()
+  },
+
+  minuteDown() {
+    this.minute = (this.minute + 59) % 60
+    this.refreshTime()
+  },
+
+  toggleRepeat() {
+    this.repeat = !this.repeat
+  },
+
+  toggleCustom() {
+    this.useCustom = !this.useCustom
+  },
+
+  prepareRingtone() {
+    const copyNow = () => {
+      try {
+        file.copy({
+          srcUri: '/assets/alarm.mp3',
+          dstUri: 'internal://mass/alarm.mp3',
+          success: (uri) => {
+            this.ringtonePath = uri || 'internal://mass/alarm.mp3'
+          },
+          fail: () => {
+            this.ringtonePath = '/assets/alarm.mp3'
+          }
+        })
+      } catch (e) {
+        this.ringtonePath = '/assets/alarm.mp3'
+      }
+    }
+    try {
+      file.mkdir({
+        uri: 'internal://mass/',
+        recursive: true,
+        complete: () => {
+          try {
+            file.delete({
+              uri: 'internal://mass/alarm.mp3',
+              complete: () => { copyNow() }
+            })
+          } catch (e) {
+            copyNow()
+          }
+        }
+      })
+    } catch (e) {
+      copyNow()
+    }
+  },
+
+  stopPreview() {
+    try { audio.stop() } catch (e) {}
+  },
+
+  preview() {
+    try { vibrator.vibrate({ mode: 'short' }) } catch (e) {}
+    if (!this.useCustom) {
+      try { prompt.showToast({ message: '当前是系统默认铃声', duration: 1200 }) } catch (e) {}
+      return
+    }
+    try {
+      audio.src = this.ringtonePath
+      audio.play()
+      setTimeout(() => { this.stopPreview() }, 5000)
+    } catch (e) {
+      try { prompt.showToast({ message: '试听失败', duration: 1200 }) } catch (e2) {}
+    }
+  },
+
+  setAlarm() {
+    try { vibrator.vibrate({ mode: 'short' }) } catch (e) {}
+    const params = {
+      hour: this.hour,
+      minute: this.minute,
+      message: 'BlueOS 闹钟',
+      vibrate: true,
+      success: () => {
+        try { prompt.showToast({ message: '闹钟已设置', duration: 1500 }) } catch (e) {}
+        this.saveSettings()
+      },
+      fail: (data, code) => {
+        try { prompt.showToast({ message: '设置失败：' + code, duration: 1800 }) } catch (e) {}
+      }
+    }
+    if (this.repeat) params.days = [0, 1, 2, 3, 4, 5, 6]
+    if (this.useCustom) params.ringtone = this.ringtonePath
+    try {
+      alarm.setAlarm(params)
+    } catch (e) {
+      try { prompt.showToast({ message: '当前固件不支持系统闹钟', duration: 1800 }) } catch (e2) {}
+    }
+  },
+
+  testOneMinute() {
+    const d = new Date()
+    d.setMinutes(d.getMinutes() + 1)
+    this.hour = d.getHours()
+    this.minute = d.getMinutes()
+    this.refreshTime()
+    this.saveSettings()
+    const params = {
+      hour: this.hour,
+      minute: this.minute,
+      message: 'BlueOS 测试闹钟',
+      vibrate: true,
+      success: () => {
+        try { prompt.showToast({ message: '1 分钟测试闹钟已设置', duration: 1500 }) } catch (e) {}
+      },
+      fail: (data, code) => {
+        try { prompt.showToast({ message: '设置失败：' + code, duration: 1800 }) } catch (e) {}
+      }
+    }
+    if (this.useCustom) params.ringtone = this.ringtonePath
+    try {
+      alarm.setAlarm(params)
+    } catch (e) {
+      try { prompt.showToast({ message: '当前固件不支持系统闹钟', duration: 1800 }) } catch (e2) {}
+    }
+  }
+}
+</script>
