@@ -1,0 +1,6 @@
+{
+  "name": "blueos-alarm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BlueOS watch alarm with custom ringtone for vivo WATCH GT 2"
+}
