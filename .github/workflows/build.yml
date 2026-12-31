@@ -53,8 +53,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-rpk
-          name: BlueOS 闹钟 v1.0.0 (RPK)
+          tag_name: v1.0.1-rpk
+          name: BlueOS 闹钟 v1.0.1 (RPK)
           body: |
             BlueOS 闹钟 v1.0.0 for vivo WATCH GT 2 (BlueOS 3, watch-square 432×514).
 
